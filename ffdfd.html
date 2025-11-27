@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Realistic Sun & Moon Transition with Stars</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap');
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins',sans-serif;
+}
+:root {
+  --clr: #222327;
+}
+
+/* ======== الساعة الرقمية - تم التصحيح ======== */
+.digital-clock {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(41,253,83,0.3));
+    color: #29fd53;
+    padding: 15px 25px;
+    border-radius: 15px;
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+    text-align: center;
+    z-index: 1500; /* أقل من الهيدر */
+    box-shadow: 0 0 25px rgba(41,253,83,0.6),
+                inset 0 0 15px rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(41,253,83,0.5);
+    animation: clockGlow 2s infinite alternate;
+}
+
+.digital-clock .time {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.digital-clock .time span {
+    text-shadow: 0 0 10px #29fd53,
+                 0 0 20px #29fd53,
+                 0 0 30px #29fd53;
+    letter-spacing: 2px;
+}
+
+.digital-clock .date {
+    font-size: 0.9rem;
+    margin-top: 5px;
+    color: #fff;
+    text-shadow: 0 0 5px #fff;
+    opacity: 0.9;
+}
+
+@keyframes clockGlow {
+    0% {
+        box-shadow: 0 0 25px rgba(41,253,83,0.6),
+                    inset 0 0 15px rgba(255,255,255,0.1);
+    }
+    100% {
+        box-shadow: 0 0 35px rgba(41,253,83,0.8),
+                    0 0 45px rgba(41,253,83,0.4),
+                    inset 0 0 20px rgba(255,255,255,0.2);
+    }
+}
+
+/* ======== السايدبار الجديد ======== */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh;
+    background: linear-gradient(180deg, #11fc308a, #0a1172ff);
+    color: white;
+    padding: 20px 0;
+    z-index: 2000;
+    box-shadow: 5px 0 25px rgba(0, 0, 0, 0.4);
+    transition: transform 0.3s ease;
+    overflow-y: auto;
+}
+
+/* البروفايل في الأعلى */
+.profile-section {
+    text-align: center;
+    padding: 20px 15px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+    margin-bottom: 20px;
+}
+
+.profile-img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 3px solid #29fd53;
+    margin: 0 auto 15px;
+    background: linear-gradient(45deg, #fff, #e6e6e6);
+    box-shadow: 0 0 20px rgba(41, 253, 83, 0.6);
+}
+
+.profile-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #fff;
+    text-shadow: 0 0 10px #29fd53;
+}
+
+.profile-email {
+    font-size: 0.9rem;
+    color: #e2ffe2;
+    opacity: 0.8;
+}
+
+/* قائمة السايدبار */
+.sidebar-menu {
+    list-style: none;
+    padding: 0 15px;
+}
+
+.sidebar-menu li {
+    margin-bottom: 10px;
+}
+
+.sidebar-menu a {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    color: white;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.sidebar-menu a:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateX(5px);
+    box-shadow: 0 0 15px rgba(41, 253, 83, 0.4);
+}
+
+.sidebar-menu a.active {
+    background: rgba(41, 253, 83, 0.2);
+    border-right: 3px solid #29fd53;
+}
+
+.sidebar-icon {
+    margin-right: 12px;
+    font-size: 1.2rem;
+}
+
+/* زر إغلاق/فتح السايدبار للجوال */
+.sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background: #087a08;
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 2001;
+    box-shadow: 0 0 15px rgba(41, 253, 83, 0.6);
+}
+
+/* ======== شريط التنقل - تم التصحيح ======== */
+.navigation {
+  position: fixed;
+  top: 140px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 680px;
+  background: #fff;
+  border-radius: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  z-index: 1000;
+}
+
+.navigation ul {
+  display: flex;
+  position: relative;
+}
+
+.navigation ul li {
+  list-style: none;
+  width: 70px;
+  height: 70px;
+  margin: 0 10px;
+  z-index: 2;
+}
+
+.navigation ul li a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-decoration: none;
+  color: #222327;
+  font-weight: 500;
+  transition: 0.3s;
+}
+.navigation ul li a .icon {
+  line-height: 75px;
+  font-size: 1.7em;
+  transition: 0.3s;
+}
+/* تأثير الإضاءة القوي عند المرور على أي عنصر */
+.navigation ul li a:hover .icon,
+.navigation ul li a:hover .text {
+    color: #0612f7; /* لون الإضاءة */
+    text-shadow: 
+        0 0 5px #222322,
+        0 0 10px #fff,
+        0 0 20px blue,
+        0 0 30px #29fd53; /* توهج قوي */
+}
+
+.navigation ul li a:hover {
+    box-shadow: 0 0 15px blue, 0 0 30px blue, 0 0 45px blue; /* توهج حول العنصر */
+    transition: all 0.3s ease;
+}
+
+
+.navigation ul li a .text {
+  position: fixed;
+  font-size: 0.79em;
+  opacity: 1;
+  transform: translateY(20px);
+  transition: 0.3s;
+}
+
+.navigation ul li.active a .text {
+  opacity: 1;
+  transform: translateY(10px);
+}
+
+/* movement of moon and sun */
+:root{ --sun-duration:25s; }
+.BODY{
+  margin:0;
+  height:100vh;
+  overflow-x: hidden;
+  font-family:sans-serif;
+  background:#000;
+  position: relative;
+}
+
+/* السماء */
+.sky{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  background: linear-gradient(to top, #87ceeb, #aee1f9);
+  transition: background 0.3s linear;
+  z-index: 1;
+}
+
+/* النجوم */
+.stars{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity 1s linear;
+  z-index: 2;
+}
+.star{
+  position:absolute;
+  width:2px;
+  height:2px;
+  border-radius:50%;
+  background: white;
+  opacity:0.1;
+  transform:translate(-50%,-50%) scale(1);
+  filter:drop-shadow(0 0 4px rgba(255,255,255,0.5));
+  animation: twinkle 3s infinite ease-in-out;
+}
+@keyframes twinkle{
+  0%{ opacity:0.1; transform:scale(0.9);}
+  50%{ opacity:1; transform:scale(1.1);}
+  100%{ opacity:0.1; transform:scale(0.9);}
+}
+
+/* الشمس */
+.sun{
+  position:absolute;
+  width:min(12vmin,12vw);
+  height:min(12vmin,12vw);
+  border-radius:50%;
+  background:yellow;
+  box-shadow:0 0 30px 10px rgba(255,255,0,0.35);
+  top:50%;
+  left:0%;
+  transform:translate(-50%,-50%);
+  transition:opacity 1s linear;
+  z-index:3;
+}
+
+/* القمر */
+.moon{
+  position:absolute;
+  width:min(11vmin,11vw);
+  height:min(11vmin,11vw);
+  border-radius:50%;
+  background:linear-gradient(180deg,#fff,#e6e6e6);
+  box-shadow:0 0 20px 8px rgba(255,255,255,0.18);
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  opacity:0;
+  transition:opacity 1s linear;
+  z-index:4;
+}
+
+/* الزر */
+#toggle-animation{
+  position:fixed;
+  bottom:1em; right:1em;
+  color:#fff;
+  border:none;
+  background:rgba(0,0,0,0.6);
+  padding:0.5em 1em;
+  cursor:pointer;
+  border-radius:8px;
+  font-size:clamp(12px,3vmin,18px);
+  z-index:20;
+}
+#toggle-animation:hover{ background: rgba(255,255,255,0.12); }
+
+.shop-header, .shop-products {
+  position: relative;
+  z-index: 10;
+  color: white;
+}
+/* ======== العنوان الرئيسي - تم التصحيح ======== */
+.header {
+  text-align: center;
+  color: white;
+  padding: 20px 0;
+  box-shadow: 0 4px 10px rgba(0, 128, 0, 0.4);
+  position: relative;
+  z-index: 1600; /* أعلى من الساعة */
+  margin-left: 280px; /* تعويض عن السايدبار */
+  margin-top: 20px; /* مسافة من الأعلى */
+}
+
+.header h1 {
+  font-size: 2.5rem;
+  position: relative;
+  text-shadow: 0 0 10px #fff;
+}
+
+.header p {
+  margin-top: 10px;
+  font-size: 1.2rem;
+  color: #e2ffe2;
+}
+
+.products {
+  position: relative;
+  z-index: 10;
+  display: flex; 
+  gap: 200px;
+  margin: 100px 400px;
+  padding: 130px;
+}
+.product {
+  width: 150px;
+  height: auto;
+}
+
+/* =====  تصميم البطاقات ===== */
+main {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 50px;
+  margin: 150px auto;
+  padding: 0px;
+  max-width: 1000px;
+  position: relative;
+  z-index: 20;
+  margin-left: 300px; /* تعويض عن السايدبار */
+}
+
+/* تصميم البطاقة */
+.section-card {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  padding: 15px;
+  width: 250px;
+  text-align: center;
+  color: #fff;
+  box-shadow: 0 0 20px rgba(243, 12, 0, 0.1);
+  backdrop-filter: blur(10px);
+  transition: all 0.4s ease;
+}
+
+/* الصورة */
+.section-card img {
+  width: 100%;
+  height: 160px;
+  border-radius: 15px;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+/* عند تمرير الماوس */
+.section-card:hover {
+  transform: translateY(-10px) scale(1.05);
+  box-shadow: 0 0 25px rgba(225, 0, 3, 0.915);
+  border-color: rgba(242, 103, 11, 0.863);
+}
+
+.section-card:hover img {
+  transform: scale(1.05);
+}
+
+/* العنوان */
+.section-card h2 {
+  margin: 15px 0;
+  font-size: 1.9rem;
+  color: #29fd53;
+  text-shadow: 0 0 8px rgba(41, 253, 83, 0.8);
+}
+
+/* الزر */
+.section-card .btn {
+  display: inline-block;
+  margin-top: 10px;
+  background: #29fd53ac;
+  color: #000;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.3s;
+  box-shadow: 0 0 10px rgba(41, 253, 83, 0.6);
+}
+
+.section-card .btn:hover {
+  background: #fff;
+  color: #111;
+  box-shadow: 0 0 20px #fd0404, 0 0 40px #fd4229;
+}
+
+/* ======== الفوتر - تم التصحيح ======== */
+footer {
+    position: relative;
+    width: 100%;
+    background: linear-gradient(135deg, #000000, #222222);
+    color: #ffffff;
+    text-align: center;
+    padding: 25px 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    box-shadow: 0 -5px 25px rgba(0, 0, 0, 0.9);
+    z-index: 100;
+    border-top: 3px solid #29fd53;
+    margin-top: 100px;
+    margin-left: 280px; /* تعويض عن السايدبار */
+    animation: footerFade 1s ease-in-out;
+}
+
+footer p {
+    margin: 0;
+    text-shadow: 0 0 10px #29fd53, 0 0 20px #29fd53;
+    letter-spacing: 1px;
+}
+
+@keyframes footerFade {
+    0% { 
+        opacity: 0; 
+        transform: translateY(30px);
+    }
+    100% { 
+        opacity: 1; 
+        transform: translateY(0);
+    }
+}
+
+/* ======== متجاوبة للشاشات الصغيرة - تم التصحيح ======== */
+@media (max-width: 768px) {
+  /* الساعة للجوال */
+  .digital-clock {
+    top: 80px; /* تحت الهيدر */
+    right: 10px;
+    font-size: 1rem;
+    padding: 10px 15px;
+    z-index: 1500;
+  }
+  
+  /* شريط التنقل للجوال */
+  .navigation {
+    width: 95%;
+    top: 120px; /* تحت الساعة */
+    height: auto;
+    padding: 10px 0;
+  }
+  
+  .navigation ul {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .navigation ul li {
+    width: 50px;
+    height: 50px;
+    margin: 5px;
+  }
+  
+  .navigation ul li a .icon {
+    font-size: 1.3em;
+    line-height: 50px;
+  }
+  
+  .navigation ul li a .text {
+    font-size: 0.7em;
+    transform: translateY(15px);
+  }
+  
+  /* السايدبار للجوال */
+  .sidebar {
+    transform: translateX(-100%);
+    width: 250px;
+  }
+  
+  .sidebar.active {
+    transform: translateX(0);
+  }
+  
+  .sidebar-toggle {
+    display: block;
+    top: 15px;
+    left: 15px;
+  }
+  
+  /* الهيدر للجوال */
+  .header {
+    margin-left: 0;
+    margin-top: 60px; /* مساحة للأزرار */
+    padding: 15px 0;
+    z-index: 1400;
+  }
+  
+  .header h1 {
+    font-size: 1.8rem;
+  }
+  
+  .header p {
+    font-size: 1rem;
+  }
+  
+  /* المحتوى الرئيسي للجوال */
+  main {
+    margin-left: 0;
+    margin-top: 180px; /* تحت شريط التنقل */
+    gap: 30px;
+  }
+  
+  .section-card {
+    width: 90%;
+    margin: 0 auto;
+  }
+  
+  /* الفوتر للجوال */
+  footer {
+    margin-left: 0;
+    padding: 20px 0;
+    font-size: 1rem;
+    margin-top: 60px;
+  }
+}
+
+@media (max-width: 480px) {
+  .navigation {
+    top: 110px;
+  }
+  
+  .navigation ul li {
+    width: 45px;
+    height: 45px;
+  }
+  
+  .digital-clock {
+    top: 70px;
+    font-size: 0.9rem;
+    padding: 8px 12px;
+  }
+  
+  .header h1 {
+    font-size: 1.5rem;
+  }
+  
+  .header {
+    margin-top: 50px;
+  }
+}
+</style>
+</head>
+<body class="BODY">
+
+<!-- الساعة الرقمية -->
+<div class="digital-clock">
+    <div class="time">
+        <span id="hours">00</span>:<span id="minutes">00</span>:<span id="seconds">00</span>
+    </div>
+    <div class="date" id="date">--/--/----</div>
+</div>
+
+<!-- السايدبار الجديد -->
+<div class="sidebar">
+    <!-- البروفايل في الأعلى -->
+    <div class="profile-section">
+        <div class="profile-img"></div>
+        <div class="profile-name">M. Waseem ayesh</div>
+        <div class="profile-email">waseem@example.com</div>
+    </div>
+    
+    <!-- قائمة السايدبار -->
+    <ul class="sidebar-menu">
+        <li><a href="index.html" class="active">
+            <ion-icon name="home-outline" class="sidebar-icon"></ion-icon>
+            الرئيسية
+        </a></li>
+        <li><a href="./html/phone_page.html">
+            <ion-icon name="phone-portrait-outline" class="sidebar-icon"></ion-icon>
+            التلفونات
+        </a></li>
+        <li><a href="./html/computer_page.html">
+            <ion-icon name="laptop-outline" class="sidebar-icon"></ion-icon>
+            الكمبيوترات
+        </a></li>
+        <li><a href="./html/houre_page.html">
+            <ion-icon name="time-outline" class="sidebar-icon"></ion-icon>
+            الساعات
+        </a></li>
+        <li><a href="./html/about.html">
+            <ion-icon name="information-circle-outline" class="sidebar-icon"></ion-icon>
+            عن المتجر
+        </a></li>
+        <li><a href="./html/call with_us.html">
+            <ion-icon name="call-outline" class="sidebar-icon"></ion-icon>
+            تواصل معنا
+        </a></li>
+        <li><a href="./my_profile/profiel.html">
+            <ion-icon name="person-outline" class="sidebar-icon"></ion-icon>
+            الملف الشخصي
+        </a></li>
+        <li><a href="./html/login1.html">
+            <ion-icon name="log-in-outline" class="sidebar-icon"></ion-icon>
+            تسجيل الدخول
+        </a></li>
+    </ul>
+</div>
+
+<!-- زر toggle للجوال -->
+<button class="sidebar-toggle" id="sidebarToggle">
+    <ion-icon name="menu-outline"></ion-icon>
+</button>
+
+<div class="sky" id="sky"></div>
+<div class="stars" id="stars"></div>
+<div class="sun" id="sun"></div>
+<div class="moon" id="moon"></div>
+<button id="toggle-animation">Toggle</button>
+
+<header class="header">
+    <h1 class="site-title" data-text="متجر الجيل الجديد">  ALwaseem store</h1>
+    <p>في خدمتكم</p>
+</header>
+
+<!-- شريط التنقل الجديد -->
+<div class="navigation">
+  <ul>
+    <li>
+      <a href="./my_profile/profiel.html">
+        <span class="icon"><ion-icon name="person-outline"></ion-icon></span>
+        <span class="text">عن المبرمج</span>
+      </a>
+    </li>
+    <li>
+      <a href="./html/login1.html">
+        <span class="icon"><ion-icon name="log-in-outline"></ion-icon></span>
+        <span class="text">تسجيل دخول </span>
+      </a>
+    </li>
+    <li>
+      <a href="./html/sin_up1.html">
+        <span class="icon"><ion-icon name="log-out-sharp"></ion-icon></span>
+        <span class="text">حساب جديد</span>
+      </a>
+    </li>
+    <li>
+      <a href="./html/call with_us.html">
+        <span class="icon"><ion-icon name="call-outline"></ion-icon></span>
+        <span class="text">تواصل معنا</span>
+      </a>
+    </li>
+    <li class="active">
+      <a href="index.html">
+        <span class="icon"><ion-icon name="logo-electron"></ion-icon></span>
+        <span class="text"> المشتريات</span>
+      </a>
+    </li>
+    <li>
+      <a href="./html/about.html">
+        <span class="icon"><ion-icon name="pricetags-outline"></ion-icon></span>
+        <span class="text">عن المتجر</span>
+      </a>
+    </li>
+    <li class="active">
+      <a href="index.html">
+        <span class="icon"><ion-icon name="home-outline"></ion-icon></span>
+        <span class="text"> الرئيسيه</span>
+      </a>
+    </li>
+    <div class="indicator"></div>
+  </ul>
+</div>
+
+
+<main class="main-sections">
+
+    <div class="section-card">
+      <img src="./media/downloadd.png" alt="التلفونات">
+      <h2>📱 التلفونات</h2>
+      <a href="./html/phone_page.html" class="btn">اذهب للتلفونات</a>
+    </div>
+
+    <div class="section-card">
+      <img src="./media/images(8).jfif" alt="الكمبيوترات">
+      <h2>💻 الكمبيوترات</h2>
+      <a href="./html/computer_page.html" class="btn">اذهب للكمبيوترات</a>
+    </div>
+
+    <div class="section-card">
+      <img src="./media/photo(5).jfif" alt="الساعات">
+      <h2>⌚ الساعات</h2>
+      <a href="./html/houre_page.html" class="btn">اذهب للساعات</a>
+    </div>
+    <div class="section-card">
+      <img src="./media/photo(2).jfif" alt="الساعات">
+      <h2>⌚ الساعات</h2>
+      <a href="./html/houre_page.html" class="btn">اذهب للساعات</a>
+    </div>
+    <div class="section-card">
+      <img src="./media/photo(2).jfif" alt="الساعات">
+      <h2>⌚ الساعات</h2>
+      <a href="./html/houre_page.html" class="btn">اذهب للساعات</a>
+    </div>
+</main>
+
+<!-- الفوتر -->
+<footer>
+    <p>{M. Waseem ayesh} 2025 متجر الجيل الجديد | جميع الحقوق محفوظة</p>
+</footer>
+
+<!-- مكتبة الأيقونات -->
+<script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+<script>
+  // كود الساعة الرقمية
+  function updateClock() {
+    const now = new Date();
+    
+    // الوقت
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    
+    // التاريخ
+    const day = String(now.getDate()).padStart(2, '0');
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const year = now.getFullYear();
+    
+    // تحديث العناصر
+    document.getElementById('hours').textContent = hours;
+    document.getElementById('minutes').textContent = minutes;
+    document.getElementById('seconds').textContent = seconds;
+    document.getElementById('date').textContent = `${day}/${month}/${year}`;
+  }
+  
+  // تحديث الساعة كل ثانية
+  setInterval(updateClock, 1000);
+  updateClock(); // التشغيل الأولي
+
+  // كود السايدبار
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const sidebar = document.querySelector('.sidebar');
+  
+  sidebarToggle.addEventListener('click', () => {
+    sidebar.classList.toggle('active');
+  });
+
+  // إغلاق السايدبار عند النقر خارجها (للجوال)
+  document.addEventListener('click', (e) => {
+    if (window.innerWidth <= 768 && 
+        !sidebar.contains(e.target) && 
+        !sidebarToggle.contains(e.target) && 
+        sidebar.classList.contains('active')) {
+      sidebar.classList.remove('active');
+    }
+  });
+
+  const list = document.querySelectorAll('.navigation ul li');
+function activeLink() {
+  list.forEach(item => item.classList.remove('active'));
+  this.classList.add('active');
+}
+list.forEach(item => item.addEventListener('click', activeLink));
+</script>
+<script>const body = document.body;
+const sky = document.getElementById("sky");
+const sun = document.getElementById("sun");
+const moon = document.getElementById("moon");
+const stars = document.getElementById("stars");
+const toggle = document.getElementById("toggle-animation");
+
+toggle.addEventListener("click", ()=> body.classList.toggle("pause"));
+
+// توليد النجوم
+function createStars(count=120){
+  stars.innerHTML = "";
+  for(let i=0;i<count;i++){
+    const s=document.createElement("div");
+    s.className="star";
+    s.style.left = Math.random()*100 + "%";
+    s.style.top = Math.random()*90 + "%";
+    s.style.width = s.style.height = 1+Math.random()*2+"px";
+    s.style.animationDelay = Math.random()*3+"s";
+    s.style.animationDuration = 2+Math.random()*3+"s";
+    stars.appendChild(s);
+  }
+}
+const navItems = document.querySelectorAll('.navigation ul li');
+const indicator = document.querySelector('.indicator');
+
+navItems.forEach(item => {
+  item.addEventListener('click', () => {
+    // إزالة active من جميع العناصر
+    navItems.forEach(i => i.classList.remove('active'));
+    // إضافة active للعنصر الذي تم الضغط عليه
+    item.classList.add('active');
+    
+    // تحريك المؤشر إلى نفس موقع العنصر
+    const left = item.offsetLeft;
+    indicator.style.transform = `translateX(${left}px)`;
+  });
+});
+
+createStars(130);
+
+function clamp(v,a,b){ return Math.max(a,Math.min(v,b)); }
+function smoothstep(a,b,x){
+  x = clamp((x - a)/(b - a),0,1);
+  return x*x*(3-2*x);
+}
+
+function startCycle(){
+  const cycleDuration = 25000;
+  let startTime = Date.now();
+
+  function animate(){
+    if(body.classList.contains("pause")) { requestAnimationFrame(animate); return; }
+
+    const elapsed = (Date.now() - startTime) % cycleDuration;
+    const progress = elapsed / cycleDuration; // 0..1
+
+    // ===== حركة القمر (ليل) يبدأ أولًا =====
+    if(progress >= 0 && progress <= 0.5){
+      const moonProgress = progress / 0.5;
+      const moonLeft = 10 + moonProgress*80;
+      const moonTop = 65 - 30*Math.sin(moonProgress*Math.PI);
+      moon.style.left = moonLeft+"%";
+      moon.style.top = moonTop+"%";
+    }
+
+    // ظهور واختفاء القمر
+    if(progress >= 0 && progress <= 0.1){
+      moon.style.opacity = smoothstep(0,0.1,progress);
+    } else if(progress > 0.45 && progress <= 0.5){
+      moon.style.opacity = 1 - smoothstep(0.45,0.5,progress);
+    } else if(progress < 0 || progress > 0.5){
+      moon.style.opacity = 0;
+    }
+
+    // النجوم تظهر أثناء الليل (القمر)
+    if(progress >= 0 && progress <= 0.5){
+      stars.style.opacity = 1;
+    } else if(progress > 0.5 && progress < 0.55){
+      stars.style.opacity = 1 - smoothstep(0.5,0.55,progress);
+    } else {
+      stars.style.opacity = 0;
+    }
+
+    // ===== حركة الشمس (نهار) بعد القمر =====
+    if(progress >= 0.45 && progress <= 0.95){
+      const sunProgress = (progress - 0.45)/0.5;
+      const sunLeft = sunProgress*100;
+      const sunTop = 55 - 30*Math.sin(sunProgress*Math.PI);
+      sun.style.left = sunLeft+"%";
+      sun.style.top = sunTop+"%";
+    }
+
+    // ظهور واختفاء الشمس
+    if(progress >= 0.45 && progress <= 0.55){
+      sun.style.opacity = smoothstep(0.45,0.55,progress);
+    } else if(progress > 0.95){
+      sun.style.opacity = 1 - smoothstep(0.95,1,progress);
+    } else if(progress < 0.45){
+      sun.style.opacity = 0;
+    }
+
+    // ===== انتقال لون السماء =====
+    const dayColor = [135,206,235]; // نهار
+    const nightColor = [10,18,28];  // ليل
+    const lightFactor = progress < 0.5 ? 0 : Math.sin((progress-0.5)*Math.PI); 
+    const r = dayColor[0]*lightFactor + nightColor[0]*(1-lightFactor);
+    const g = dayColor[1]*lightFactor + nightColor[1]*(1-lightFactor);
+    const b = dayColor[2]*lightFactor + nightColor[2]*(1-lightFactor);
+    sky.style.background = `rgb(${r},${g},${b})`;
+
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+startCycle();
+</script>
+
+</body>
+</html>
